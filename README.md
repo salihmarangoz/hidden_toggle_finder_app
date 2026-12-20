@@ -14,13 +14,13 @@ A tiny macOS menu bar app that shows or hides hidden files in Finder with one cl
 - **Click** the eye icon in the menu bar to show or hide hidden files (dotfiles, `~/Library`, and so on).
 - The icon shows the current state: an open eye means hidden files are visible, and a crossed-out eye means they're hidden.
 - **Right-click** the icon for options:
-  - **Toggle Without Restarting Finder** (on by default). Hidden files switch instantly. Needs Accessibility permission.
   - **Open at Login**
   - **Quit**
 - Starts automatically at login. It registers itself on first launch.
 - No Dock icon and no windows.
+- Needs no permissions.
 
-With **Toggle Without Restarting Finder** turned off, Finder restarts after each toggle so it picks up the change. Its windows close and reopen.
+Finder restarts after each toggle so it picks up the change. Its windows close and reopen.
 
 ## Install
 
@@ -31,11 +31,13 @@ Requires macOS 13 or later. The app runs on both Apple Silicon and Intel Macs.
 3. The app isn't signed with an Apple Developer ID, so macOS blocks it on first open. Unblock it in one of two ways:
    - **Terminal:** run `xattr -dr com.apple.quarantine /Applications/HiddenToggle.app`, then open the app.
    - **System Settings:** open the app and click **Done** on the warning. Then go to System Settings → Privacy & Security, scroll down, click **Open Anyway** next to the HiddenToggle message, and confirm.
-4. Click the eye icon in the menu bar. macOS asks for Accessibility permission. Turn on **HiddenToggle** in System Settings → Privacy & Security → Accessibility, then quit and reopen the app.
+4. Click the eye icon in the menu bar.
 
 ### Updating
 
-Quit the app, replace it in Applications, and repeat step 3. Each new version is a different unsigned build, so macOS also forgets the Accessibility permission. Remove the old **HiddenToggle** entry from the Accessibility list, then allow the new one.
+Quit the app, replace it in Applications, and repeat step 3.
+
+Version 1.1.0 and older could use the Accessibility permission. It isn't needed anymore, so you can remove **HiddenToggle** from System Settings → Privacy & Security → Accessibility.
 
 ### Build from source
 
@@ -47,7 +49,7 @@ cd hidden_toggle_finder_app
 make install
 ```
 
-This builds the app, copies it to `/Applications`, and launches it. Apps you build yourself aren't blocked by macOS, so skip step 3. Step 4 applies after every rebuild.
+This builds the app, copies it to `/Applications`, and launches it. Apps you build yourself aren't blocked by macOS, so skip step 3.
 
 ### Versions and releases
 
@@ -59,15 +61,10 @@ To publish a release, push a tag like `v1.2.0`. GitHub Actions builds the app an
 
 1. Right-click the icon and uncheck **Open at Login**.
 2. Run `make uninstall`.
-3. Remove **HiddenToggle** from the Accessibility list in System Settings.
 
 ## How it works
 
-The whole app is [`main.swift`](main.swift). It has two ways to toggle hidden files.
-
-**Without restarting Finder (default):** the app brings Finder to the front and presses Finder's own ⌘⇧. shortcut. Some keyboard layouts break that shortcut. On Turkish Q, for example, macOS remaps ⌘⇧. to "make icons bigger". So the app switches to the built-in ABC layout for about half a second while it presses the shortcut, then switches back. The ABC layout is turned on only for that moment. The app also saves Finder's `AppleShowAllFiles` setting, so the state survives Finder restarts. Then it returns you to the app you were using.
-
-**Restarting Finder:** the app flips the `AppleShowAllFiles` setting and relaunches Finder, which is equivalent to running:
+The whole app is [`main.swift`](main.swift). A click flips Finder's `AppleShowAllFiles` setting and relaunches Finder, which is equivalent to running:
 
 ```sh
 defaults write com.apple.finder AppleShowAllFiles -bool true
